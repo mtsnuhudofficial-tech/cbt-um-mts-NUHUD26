@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBT UM MTs Nurul Huda</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white;
+    text-align:center;
+    margin:0;
+}
+.container {
+    max-width:400px;
+    margin:80px auto;
+    background:rgba(255,255,255,0.1);
+    padding:30px;
+    border-radius:15px;
+    backdrop-filter: blur(10px);
+}
+input {
+    width:90%;
+    padding:12px;
+    margin:10px;
+    border:none;
+    border-radius:8px;
+}
+button {
+    padding:12px 20px;
+    border:none;
+    border-radius:8px;
+    background:#00c6ff;
+    color:white;
+    cursor:pointer;
+}
+button:hover { background:#0072ff; }
+
+.hidden { display:none; }
+
+.card {
+    background:rgba(255,255,255,0.1);
+    padding:20px;
+    margin:10px;
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="loginBox">
+    <h2>CBT UM MTs NURUL HUDA</h2>
+    <p>Kelas IX Tahun 2025/2026</p>
+
+    <input type="text" id="nama" placeholder="Nama Lengkap">
+    <input type="text" id="nomor" placeholder="Nomor Peserta (0001 dst)">
+    <br>
+    <button onclick="login()">MASUK</button>
+</div>
+
+<div class="container hidden" id="dashboard">
+    <h2 id="welcome"></h2>
+    <p id="time"></p>
+
+    <div id="mapelBox"></div>
+</div>
+
+<script>
+
+// ================= DATA PESERTA =================
+const peserta = {
+"0001":"Aina Uilda Zahran",
+"0002":"Alda Nihyatul Arifah",
+"0003":"Anugrah Raditia Alfaris",
+"0004":"Ayuni Nur Rohmah",
+"0005":"Eliza Nur Khaela Aprilia",
+"0006":"Faridotul Musyafah",
+"0007":"Fiana Lailannisa",
+"0008":"Ikhbal Ferdiansyah S",
+"0009":"Imelda Kusuma Wardani",
+"0010":"Irma Alifah",
+"0011":"Lestari Puspa Aningsih",
+"0012":"Miftahudin Latif",
+"0013":"Milla Bella Saputri",
+"0014":"Mohamad Safikal Barisya",
+"0015":"Mutia Dini Syarifah",
+"0016":"Najwa Rizqi Muliya A",
+"0017":"Naura Silqi Auliya",
+"0018":"Pertiwi Zahratul Sifa",
+"0019":"Putri Rahmadhani",
+"0020":"Ratna Antika"
+};
+
+// ================= JADWAL =================
+const jadwal = [
+{
+nama:"PJOK",
+mulai:"07:30",
+selesai:"09:00",
+link:"https://forms.gle/iQRBJXoazVSgRqS6A"
+},
+{
+nama:"Aswaja",
+mulai:"09:30",
+selesai:"11:00",
+link:"https://forms.gle/Rb9oMzeXGKCCq1rZ9"
+},
+{
+nama:"Kitab Kuning",
+mulai:"11:30",
+selesai:"13:00",
+link:"#"
+}
+];
+
+// ================= LOGIN =================
+function login(){
+    let nama = document.getElementById("nama").value.trim();
+    let nomor = document.getElementById("nomor").value.trim();
+
+    if(peserta[nomor] && peserta[nomor].toLowerCase() === nama.toLowerCase()){
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("dashboard").classList.remove("hidden");
+
+        document.getElementById("welcome").innerText = "Selamat datang, " + nama;
+
+        tampilMapel();
+        startTime();
+
+        // fullscreen
+        document.documentElement.requestFullscreen();
+
+    } else {
+        alert("Data tidak ditemukan!");
+    }
+}
+
+// ================= JAM =================
+function startTime(){
+    setInterval(()=>{
+        let now = new Date();
+        document.getElementById("time").innerText = now.toLocaleTimeString();
+        tampilMapel();
+    },1000);
+}
+
+// ================= TAMPIL MAPEL =================
+function tampilMapel(){
+    let now = new Date();
+    let jam = now.getHours()*60 + now.getMinutes();
+
+    let html = "";
+
+    jadwal.forEach(m=>{
+        let mulai = parseInt(m.mulai.split(":")[0])*60 + parseInt(m.mulai.split(":")[1]);
+        let selesai = parseInt(m.selesai.split(":")[0])*60 + parseInt(m.selesai.split(":")[1]);
+
+        let status = "BELUM MULAI";
+        let tombol = "";
+
+        if(jam >= mulai && jam <= selesai){
+            status = "SEDANG BERLANGSUNG";
+            tombol = `<button onclick="mulai('${m.link}')">MULAI</button>`;
+        } else if(jam > selesai){
+            status = "SELESAI";
+        }
+
+        html += `
+        <div class="card">
+            <h3>${m.nama}</h3>
+            <p>${m.mulai} - ${m.selesai}</p>
+            <p>Status: ${status}</p>
+            ${tombol}
+        </div>
+        `;
+    });
+
+    document.getElementById("mapelBox").innerHTML = html;
+}
+
+// ================= MULAI UJIAN =================
+function mulai(link){
+    if(link === "#"){
+        alert("Soal belum tersedia");
+    } else {
+        window.open(link, "_blank");
+    }
+}
+
+// ================= ANTI NYONTEK =================
+document.addEventListener("copy", e => e.preventDefault());
+document.addEventListener("contextmenu", e => e.preventDefault());
+
+window.onblur = function(){
+    alert("Jangan keluar dari halaman ujian!");
+};
+
+</script>
+
+</body>
+</html>
